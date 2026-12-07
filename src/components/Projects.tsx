@@ -1,244 +1,264 @@
-import React, { useState } from 'react';
-import { 
-  FolderGit2, 
-  ExternalLink, 
-  Github, 
-  ArrowUpRight,
-  CheckCircle2,
-  Sparkles,
-  Code2
-} from 'lucide-react';
-import { Project, PROJECTS_DATA } from '../data/portfolioData';
-import { useTheme } from '../context/ThemeContext';
+import React, { useRef, useState } from 'react';
+import { motion, AnimatePresence, useScroll, useTransform, useMotionValue, useSpring, MotionValue } from 'motion/react';
+import { ArrowUpRight, Github, ExternalLink } from 'lucide-react';
+import { PROJECTS_DATA, Project } from '../data/portfolioData';
+import { SectionHeader } from './fx/SectionHeader';
+import { Reveal } from './fx/Reveal';
+import { Magnetic } from './fx/Magnetic';
+import { PipelineVisual } from './PipelineVisual';
+import { useFinePointer, useMediaQuery } from '../hooks/useMediaQuery';
 
-interface ProjectsProps {
-  onSelectProject: (project: Project) => void;
-}
+const FEATURED = PROJECTS_DATA.filter((p) => p.featured).sort((a, b) => (a.featuredRank ?? 99) - (b.featuredRank ?? 99));
+const FILTERS = ['All', 'AI / Computer Vision', 'AI / Machine Learning', 'Full-Stack & Web'] as const;
 
-export const Projects: React.FC<ProjectsProps> = ({ onSelectProject }) => {
-  const [activeFilter, setActiveFilter] = useState<string>('All');
-  const { theme } = useTheme();
-
-  const filterTabs = [
-    { label: 'All Projects', value: 'All', count: PROJECTS_DATA.length },
-    { 
-      label: 'AI & Computer Vision', 
-      value: 'AI / Computer Vision', 
-      count: PROJECTS_DATA.filter(p => p.category === 'AI / Computer Vision').length 
-    },
-    { 
-      label: 'AI & Machine Learning', 
-      value: 'AI / Machine Learning', 
-      count: PROJECTS_DATA.filter(p => p.category === 'AI / Machine Learning').length 
-    },
-    { 
-      label: 'Full-Stack & Web', 
-      value: 'Full-Stack & Web', 
-      count: PROJECTS_DATA.filter(p => p.category === 'Full-Stack & Web').length 
-    },
-  ];
-
-  const displayedProjects = activeFilter === 'All' 
-    ? PROJECTS_DATA 
-    : PROJECTS_DATA.filter(p => p.category === activeFilter);
+function FeaturedCard({
+  project,
+  index,
+  total,
+  progress,
+  stack,
+  onOpen,
+}: {
+  project: Project;
+  index: number;
+  total: number;
+  progress: MotionValue<number>;
+  stack: boolean;
+  onOpen: () => void;
+}) {
+  // As later cards slide over, earlier ones shrink back and dim.
+  const target = 1 - (total - index) * 0.04;
+  const scale = useTransform(progress, [index / total, 1], [1, target]);
+  const dim = useTransform(progress, [index / total, (index + 1) / total], [0, index === total - 1 ? 0 : 0.35]);
 
   return (
-    <section id="projects" className={`py-24 relative transition-colors duration-300 ${
-      theme === 'dark' ? 'bg-[#080c15]' : 'bg-white'
-    }`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Section Header */}
-        <div className="max-w-3xl mx-auto text-center mb-12">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-600 dark:text-cyan-400 text-xs font-semibold uppercase tracking-wider mb-3">
-            <FolderGit2 className="w-3.5 h-3.5" />
-            <span>Curated Portfolio</span>
-          </div>
-          <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            Featured Projects
-          </h2>
-          <p className="mt-4 text-slate-700 dark:text-slate-300 text-base max-w-2xl mx-auto leading-relaxed">
-            AI/ML systems, computer vision architectures, and responsive full-stack applications built with verifiable results and production reliability.
-          </p>
-        </div>
-
-        {/* Filter Navigation Tabs */}
-        <div className="flex items-center justify-center gap-2 mb-12 flex-wrap">
-          {filterTabs.map((tab) => (
-            <button
-              key={tab.value}
-              onClick={() => setActiveFilter(tab.value)}
-              className={`px-4 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer flex items-center gap-1.5 ${
-                activeFilter === tab.value
-                  ? 'bg-gradient-to-r from-cyan-500 to-indigo-600 text-white shadow-md shadow-cyan-500/25 scale-[1.02]'
-                  : theme === 'dark'
-                    ? 'bg-slate-900/80 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-800'
-                    : 'bg-slate-100 text-slate-700 hover:text-slate-900 hover:bg-slate-200 border border-slate-200 shadow-xs'
-              }`}
-            >
-              <span>{tab.label}</span>
-              <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${
-                activeFilter === tab.value
-                  ? 'bg-white/20 text-white'
-                  : theme === 'dark'
-                    ? 'bg-slate-800 text-slate-400'
-                    : 'bg-slate-200 text-slate-600'
-              }`}>
-                {tab.count}
+    <div className={stack ? 'sticky h-[100svh] flex items-center' : ''} style={stack ? { top: 0 } : undefined}>
+      <motion.article
+        style={stack ? { scale, top: `calc(${index * 22}px)` } : undefined}
+        className="relative w-full origin-top overflow-hidden rounded-[32px] border border-line bg-bg-2"
+        aria-labelledby={`proj-${project.id}`}
+      >
+        <div
+          className="pointer-events-none absolute -left-40 -top-40 h-[520px] w-[520px] rounded-full opacity-[0.18] blur-[100px]"
+          style={{ background: project.accentColor }}
+          aria-hidden
+        />
+        <div className="relative grid gap-10 p-6 sm:p-10 lg:grid-cols-12 lg:p-14">
+          <div className="flex flex-col lg:col-span-7">
+            <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.14em] text-muted">
+              <span>
+                <span className="text-fg">{String(index + 1).padStart(2, '0')}</span> / {String(total).padStart(2, '0')}
               </span>
-            </button>
+              <span className="inline-flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full" style={{ background: project.accentColor }} />
+                {project.category}
+              </span>
+            </div>
+
+            <h3 id={`proj-${project.id}`} className="mt-8 font-display text-[clamp(2.6rem,6vw,5.6rem)] font-semibold leading-[0.9] tracking-[-0.045em]">
+              {project.title}
+            </h3>
+            <p className="mt-4 font-serif italic text-[clamp(1.25rem,2vw,1.75rem)] leading-tight text-muted">{project.tagline}</p>
+            <p className="mt-6 max-w-xl leading-relaxed text-muted">{project.summary}</p>
+
+            {project.metrics && (
+              <dl className="mt-8 grid grid-cols-2 gap-y-6 border-t border-line pt-6 sm:grid-cols-4">
+                {project.metrics.map((m) => (
+                  <div key={m.label}>
+                    <dt className="font-mono text-[10px] uppercase tracking-wider text-muted">{m.label}</dt>
+                    <dd className="mt-1 font-display text-2xl font-semibold tracking-tight">{m.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+
+            <ul className="mt-6 flex flex-wrap gap-2" aria-label="Tech stack">
+              {project.technologies.map((t) => (
+                <li key={t} className="rounded-full border border-line px-3 py-1 font-mono text-[11px] text-muted">{t}</li>
+              ))}
+            </ul>
+
+            <div className="mt-auto flex flex-wrap items-center gap-3 pt-10">
+              <Magnetic>
+                <button onClick={onOpen} data-cursor="Open" className="inline-flex h-12 items-center gap-2 rounded-full bg-fg px-6 font-medium text-bg">
+                  Read case study <ArrowUpRight className="h-4 w-4" />
+                </button>
+              </Magnetic>
+              {project.liveUrl && (
+                <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center gap-2 rounded-full border border-line px-5 hover:border-fg transition-colors">
+                  <ExternalLink className="h-4 w-4" /> Live demo
+                </a>
+              )}
+              {project.githubUrl && (
+                <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center gap-2 rounded-full border border-line px-5 hover:border-fg transition-colors">
+                  <Github className="h-4 w-4" /> Source
+                </a>
+              )}
+            </div>
+          </div>
+
+          <div className="lg:col-span-5">
+            <PipelineVisual project={project} />
+          </div>
+        </div>
+        <motion.div style={{ opacity: dim }} className="pointer-events-none absolute inset-0 bg-bg" aria-hidden />
+      </motion.article>
+    </div>
+  );
+}
+
+/** Floating preview that trails the cursor over the project index (desktop). */
+function HoverPreview({ project, x, y }: { project: Project | null; x: MotionValue<number>; y: MotionValue<number> }) {
+  return (
+    <motion.div style={{ x, y }} className="pointer-events-none fixed left-0 top-0 z-40 hidden lg:block" aria-hidden>
+      <AnimatePresence>
+        {project && (
+          <motion.div
+            key={project.id}
+            initial={{ opacity: 0, scale: 0.6, rotate: -6 }}
+            animate={{ opacity: 1, scale: 1, rotate: 0 }}
+            exit={{ opacity: 0, scale: 0.6, rotate: 6 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 22 }}
+            className="translate-x-10 -translate-y-1/2 w-[320px] overflow-hidden rounded-3xl p-6 text-[#0b0b0c]"
+            style={{ background: project.accentColor }}
+          >
+            <p className="font-mono text-[10px] uppercase tracking-wider opacity-85">{project.category}</p>
+            <p className="mt-6 font-display text-3xl font-semibold leading-none tracking-tight">{project.title}</p>
+            <p className="mt-3 font-serif italic text-lg leading-tight">{project.tagline}</p>
+            <p className="mt-6 font-mono text-[10px] opacity-85">{project.technologies.slice(0, 4).join(' · ')}</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+}
+
+export const Projects: React.FC<{ onSelectProject: (p: Project) => void }> = ({ onSelectProject }) => {
+  const stackRef = useRef<HTMLDivElement>(null);
+  const isDesktop = useMediaQuery('(min-width: 1024px) and (min-height: 720px)');
+  const fine = useFinePointer();
+  const { scrollYProgress } = useScroll({ target: stackRef, offset: ['start start', 'end end'] });
+
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All');
+  const [hovered, setHovered] = useState<Project | null>(null);
+  const mx = useSpring(useMotionValue(0), { stiffness: 300, damping: 30 });
+  const my = useSpring(useMotionValue(0), { stiffness: 300, damping: 30 });
+
+  const list = filter === 'All' ? PROJECTS_DATA : PROJECTS_DATA.filter((p) => p.category === filter);
+
+  return (
+    <section id="projects" aria-labelledby="projects-title" className="relative border-t border-line py-28 sm:py-40">
+      <div className="mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-12">
+        <SectionHeader
+          id="projects-title"
+          index="04"
+          label="Selected work"
+          title="Things I've"
+          accent="built."
+          intro="Four flagship systems — each shown with the real pipeline behind it — followed by the full index."
+        />
+
+        <div ref={stackRef} className={isDesktop ? '' : 'space-y-8'}>
+          {FEATURED.map((p, i) => (
+            <FeaturedCard
+              key={p.id}
+              project={p}
+              index={i}
+              total={FEATURED.length}
+              progress={scrollYProgress}
+              stack={isDesktop}
+              onOpen={() => onSelectProject(p)}
+            />
           ))}
         </div>
 
-        {/* Unified Project Grid: AI/ML and Full-Stack together in one harmonious section */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-          {displayedProjects.map((project) => {
-            const isAi = project.category.includes('AI');
-            return (
-              <div
-                key={project.id}
-                onClick={() => onSelectProject(project)}
-                className={`glass-panel p-6 sm:p-7 rounded-3xl transition-all duration-300 flex flex-col justify-between cursor-pointer group hover:scale-[1.015] hover:shadow-xl relative overflow-hidden border ${
-                  theme === 'dark'
-                    ? 'border-slate-800/90 hover:border-cyan-500/50'
-                    : 'border-slate-200 hover:border-cyan-500'
-                }`}
-              >
-                {/* Top Edge Glow */}
-                <div 
-                  className={`absolute top-0 left-0 right-0 h-1 transition-opacity ${
-                    isAi
-                      ? 'bg-gradient-to-r from-cyan-500 to-indigo-500 opacity-70 group-hover:opacity-100'
-                      : 'bg-gradient-to-r from-sky-400 to-emerald-400 opacity-60 group-hover:opacity-100'
-                  }`}
-                />
+        {/* Index */}
+        <div className="mt-32">
+          <Reveal className="flex flex-col gap-6 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
+            <h3 className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">
+              Index <span className="font-serif italic font-normal text-muted">({PROJECTS_DATA.length})</span>
+            </h3>
+            <div role="tablist" aria-label="Filter projects" className="flex flex-wrap gap-2">
+              {FILTERS.map((f) => {
+                const count = f === 'All' ? PROJECTS_DATA.length : PROJECTS_DATA.filter((p) => p.category === f).length;
+                const active = filter === f;
+                return (
+                  <button
+                    key={f}
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setFilter(f)}
+                    className={`relative isolate rounded-full px-4 py-2 text-sm transition-colors ${active ? 'text-on-signal' : 'text-muted hover:text-fg border border-line'}`}
+                  >
+                    {active && <motion.span layoutId="proj-filter" className="absolute inset-0 -z-10 rounded-full bg-signal" transition={{ type: 'spring', stiffness: 380, damping: 30 }} />}
+                    {f} <span className="font-mono text-[10px]">{count}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </Reveal>
 
-                <div>
-                  {/* Category Pill & Metrics/Origin */}
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className={`px-2.5 py-1 rounded-lg text-[11px] font-mono font-semibold border ${
-                      isAi
-                        ? 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/20'
-                        : 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/20'
-                    }`}>
-                      {project.category}
-                    </span>
-
-                    {project.metrics && project.metrics.length > 0 ? (
-                      <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                        {project.metrics[0].value}
-                      </span>
-                    ) : project.featured ? (
-                      <span className="text-[10px] font-mono text-indigo-700 dark:text-indigo-400 font-semibold bg-indigo-500/10 px-2 py-0.5 rounded-full">
-                        Resume Feature
-                      </span>
-                    ) : null}
-                  </div>
-
-                  {/* Project Title */}
-                  <h3 className="text-xl font-bold text-slate-900 dark:text-white group-hover:text-cyan-600 dark:group-hover:text-cyan-300 transition-colors flex items-center justify-between">
-                    <span>{project.title}</span>
-                    <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-cyan-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all flex-shrink-0 ml-1" />
-                  </h3>
-
-                  {/* Tagline */}
-                  <p className="text-xs font-semibold text-slate-600 dark:text-slate-400 mt-1 mb-2.5 font-mono line-clamp-1">
-                    {project.tagline}
-                  </p>
-
-                  {/* Summary */}
-                  <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed line-clamp-3 mb-4">
-                    {project.summary}
-                  </p>
-
-                  {/* Key Features Preview (1-2 points) */}
-                  {project.keyFeatures && project.keyFeatures.length > 0 && (
-                    <div className="space-y-1.5 mb-4 pt-1">
-                      {project.keyFeatures.slice(0, 2).map((feat, fIdx) => (
-                        <div key={fIdx} className="flex items-start gap-2 text-xs text-slate-700 dark:text-slate-300">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-cyan-500 flex-shrink-0 mt-0.5" />
-                          <span className="line-clamp-1">{feat}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <div>
-                  {/* Technologies Tags */}
-                  <div className="flex flex-wrap gap-1.5 mb-4">
-                    {project.technologies.slice(0, 5).map((tech) => (
-                      <span
-                        key={tech}
-                        className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-medium border ${
-                          theme === 'dark'
-                            ? 'bg-slate-900 text-slate-300 border-slate-800'
-                            : 'bg-slate-100 text-slate-800 border-slate-200'
-                        }`}
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                    {project.technologies.length > 5 && (
-                      <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono py-0.5">
-                        +{project.technologies.length - 5}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Bottom Actions: View details + Links */}
-                  <div className="flex items-center justify-between pt-3.5 border-t border-slate-200 dark:border-slate-800/80 text-xs">
-                    <span 
-                      className="text-cyan-600 dark:text-cyan-400 font-bold group-hover:underline flex items-center gap-1 cursor-pointer"
-                      onClick={() => onSelectProject(project)}
+          <motion.ul
+            layout
+            onPointerMove={(e) => {
+              mx.set(e.clientX);
+              my.set(e.clientY);
+            }}
+            onPointerLeave={() => setHovered(null)}
+          >
+            <AnimatePresence initial={false}>
+              {list.map((p, i) => (
+                <motion.li
+                  key={p.id}
+                  layout
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.4, delay: i * 0.03 }}
+                  className="group relative border-b border-line"
+                  onPointerEnter={() => fine && setHovered(p)}
+                >
+                  <span className="absolute inset-0 origin-bottom scale-y-0 bg-fg transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-y-100" aria-hidden />
+                  <div className="relative grid grid-cols-12 items-center gap-4 py-6 transition-colors duration-300 group-hover:text-bg sm:py-8">
+                    <span className="col-span-2 font-mono text-xs text-muted group-hover:text-bg/60 sm:col-span-1 sm:pl-2">{String(i + 1).padStart(2, '0')}</span>
+                    <button
+                      onClick={() => onSelectProject(p)}
+                      data-cursor="Open"
+                      className="col-span-8 text-left sm:col-span-6 after:absolute after:inset-0"
                     >
-                      Architecture & Details &rarr;
+                      <span className="flex items-center gap-3 font-display text-[clamp(1.5rem,3.4vw,3rem)] font-semibold leading-none tracking-tight transition-transform duration-500 group-hover:translate-x-3">
+                        {p.title}
+                        {p.featured && <span className="h-2 w-2 rounded-full" style={{ background: p.accentColor }} aria-hidden />}
+                        {p.featured && <span className="sr-only">(featured)</span>}
+                      </span>
+                      <span className="mt-1.5 block text-sm text-muted group-hover:text-bg/70 lg:hidden">{p.tagline}</span>
+                      <span className="sr-only"> — open case study</span>
+                    </button>
+                    <span className="hidden font-mono text-xs text-muted group-hover:text-bg/60 sm:col-span-3 sm:block">{p.category}</span>
+                    <span className="col-span-2 flex justify-end gap-2 sm:col-span-2 sm:pr-2">
+                      {p.githubUrl && (
+                        <a
+                          href={p.githubUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="relative z-10 grid h-10 w-10 place-items-center rounded-full border border-current/20 hover:bg-signal hover:text-on-signal transition-colors"
+                          aria-label={`${p.title} source on GitHub`}
+                        >
+                          <Github className="h-4 w-4" />
+                        </a>
+                      )}
+                      <span className="hidden h-10 w-10 place-items-center rounded-full bg-signal text-on-signal transition-transform duration-500 group-hover:rotate-45 sm:grid" aria-hidden>
+                        <ArrowUpRight className="h-4 w-4" />
+                      </span>
                     </span>
-
-                    <div className="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
-                      {project.githubUrl && (
-                        <a
-                          href={project.githubUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={`p-2 rounded-xl border transition-all cursor-pointer ${
-                            theme === 'dark'
-                              ? 'bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border-slate-700'
-                              : 'bg-slate-100 hover:bg-slate-200 text-slate-800 hover:text-slate-900 border-slate-200 shadow-xs'
-                          }`}
-                          title="View Source on GitHub"
-                          aria-label={`View ${project.title} on GitHub`}
-                        >
-                          <Github className="w-3.5 h-3.5" />
-                        </a>
-                      )}
-
-                      {project.liveUrl && (
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={`p-2 rounded-xl border transition-all cursor-pointer ${
-                            theme === 'dark'
-                              ? 'bg-slate-800 hover:bg-slate-700 text-cyan-400 hover:text-cyan-300 border-slate-700'
-                              : 'bg-cyan-50 hover:bg-cyan-100 text-cyan-700 hover:text-cyan-800 border-cyan-200 shadow-xs'
-                          }`}
-                          title="Live Demo"
-                          aria-label={`View Live Demo for ${project.title}`}
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
-                      )}
-                    </div>
                   </div>
-
-                </div>
-              </div>
-            );
-          })}
+                </motion.li>
+              ))}
+            </AnimatePresence>
+          </motion.ul>
         </div>
-
       </div>
+      {fine && <HoverPreview project={hovered} x={mx} y={my} />}
     </section>
   );
 };

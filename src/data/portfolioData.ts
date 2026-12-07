@@ -51,16 +51,81 @@ export interface SkillCategory {
 // Authoritative contact information
 export const CONTACT_INFO = {
   name: 'Phinihas Gandi',
-  email: 'gandiphinihas7@gmail.com',
-  secondaryEmail: 'phinihasgandi@gmail.com',
+  email: 'phinihasgandi@gmail.com',
+  secondaryEmail: 'gandiphinihas7@gmail.com',
   phone: '+91 7995802047',
-  linkedin: 'https://www.linkedin.com/in/phinihas-gandi',
+  linkedin: 'https://www.linkedin.com/in/phinihasgandi/',
   github: 'https://github.com/Phinihas',
-  youtube: 'https://www.youtube.com/@learnaitoday7',
-  instagram: 'https://www.instagram.com/phinihasgandi',
+  youtube: 'https://www.youtube.com/channel/UCwPhCnpltTks4DhIr-tVnoA',
+  instagram: 'https://www.instagram.com/phinihasgandi/',
+  x: 'https://x.com/GandiPhinihas',
+  facebook: 'https://www.facebook.com/phinihas.gandi',
+  threads: 'https://www.threads.com/@phinihasgandi',
+  whatsapp: 'https://whatsapp.com/channel/0029VbE6NZA72WTqtl2KlR3I',
+  telegram: 'https://t.me/phinihas',
   location: 'Hyderabad, Telangana, India',
   title: 'Software Engineer | AI/ML Engineer | Full-Stack Developer',
   avatar: '/assets/profile.jpg'
+};
+
+// Social platforms. Entries with an empty url are hidden automatically.
+// `featured` entries also appear in the compact hero row.
+export interface SocialLink {
+  id: string;
+  name: string;
+  handle: string;
+  url: string;
+  color: string;
+  blurb: string;
+  featured?: boolean;
+}
+
+export const SOCIAL_LINKS: SocialLink[] = [
+  { id: 'youtube', name: 'YouTube', handle: 'Channel', url: CONTACT_INFO.youtube, color: '#ff0033', blurb: 'Videos on AI, tech & development', featured: true },
+  { id: 'instagram', name: 'Instagram', handle: '@phinihasgandi', url: CONTACT_INFO.instagram, color: '#e1306c', blurb: 'Reels, tech tips & behind the scenes', featured: true },
+  { id: 'x', name: 'X', handle: '@GandiPhinihas', url: CONTACT_INFO.x, color: 'var(--fg)', blurb: 'Quick thoughts on AI & dev', featured: true },
+  { id: 'linkedin', name: 'LinkedIn', handle: 'phinihasgandi', url: CONTACT_INFO.linkedin, color: '#0a8ae6', blurb: 'Professional updates & articles', featured: true },
+  { id: 'facebook', name: 'Facebook', handle: 'phinihas.gandi', url: CONTACT_INFO.facebook, color: '#1877f2', blurb: 'Updates & community' },
+  { id: 'threads', name: 'Threads', handle: '@phinihasgandi', url: CONTACT_INFO.threads, color: 'var(--fg)', blurb: 'Conversations & quick takes' },
+  { id: 'whatsapp', name: 'WhatsApp', handle: 'Channel', url: CONTACT_INFO.whatsapp, color: '#25d366', blurb: 'Follow the WhatsApp channel' },
+  { id: 'telegram', name: 'Telegram', handle: '@phinihas', url: CONTACT_INFO.telegram, color: '#2aabee', blurb: 'Community & resources' },
+  { id: 'github', name: 'GitHub', handle: 'Phinihas', url: CONTACT_INFO.github, color: '#8b949e', blurb: 'Open-source projects & code', featured: true },
+];
+
+// About section copy (moved here from About.tsx so all content lives in one place)
+export const ABOUT_DATA = {
+  manifesto:
+    'I build AI systems that read documents, recognise faces and find sensitive data — then ship them as fast, dependable APIs and interfaces people enjoy using.',
+  bio: [
+    "I'm a Software Engineer on the AI team at Posidex Technologies in Hyderabad, with 1+ year of professional experience. My work centres on high-accuracy enterprise AI: multimodal PII extraction and masking, face matching with vector search, zero-shot entity recognition and database scanning workflows.",
+    'I graduated with a B.Tech in Computer Science and Engineering from RGUKT Nuzvid (CGPA 8.05), with a strong foundation in object-oriented programming, data structures, algorithms, DBMS and REST APIs — and hands-on experience in Python, Java, Spring Boot, FastAPI, PyTorch and React.',
+    'From benchmarking face similarity on 6,000 LFW pairs with AdaFace and Qdrant to building full-stack platforms like TripPilot and CarePlus, I care about measurable accuracy, robust system design and clean developer workflows.',
+    "Beyond the day job, I'm a tech content creator and social media influencer — turning AI tools, prompt engineering and real-world developer lessons into practical content for my community on YouTube, Instagram, X and more.",
+  ],
+  pillars: [
+    {
+      title: 'AI/ML & Computer Vision',
+      desc: 'Vector face matching (AdaFace + Qdrant, 98.15% accuracy), signature verification, and OpenCV/YOLO document pipelines.',
+    },
+    {
+      title: 'Enterprise PII Privacy Systems',
+      desc: 'Multimodal PII extraction across text, PDFs, images, URLs and audio with GLiNER, Presidio, OCR, FasterWhisper and ChromaDB — plus database scanning across MySQL, Oracle, SQL Server and PostgreSQL.',
+    },
+    {
+      title: 'High-Throughput Backends',
+      desc: 'Asynchronous REST APIs and microservices with Python, FastAPI, Java Spring Boot and SQLAlchemy, containerised with Docker for reliable, low-latency workloads.',
+    },
+    {
+      title: 'Modern Full-Stack Applications',
+      desc: 'Responsive web apps with React, TypeScript, Tailwind CSS, Node.js, Express.js and Firebase — TripPilot, CarePlus and CreatorHub.',
+    },
+  ],
+  stats: [
+    { value: 98.15, decimals: 2, suffix: '%', label: 'Face-match accuracy', note: '6,000 LFW pairs' },
+    { value: 99.86, decimals: 2, suffix: '%', label: 'ROC-AUC', note: 'Vector search benchmark' },
+    { value: 11, decimals: 0, suffix: '', label: 'Projects shipped', note: 'AI & full-stack' },
+    { value: 1, decimals: 0, suffix: '+', label: 'Years at Posidex', note: 'Since Jun 2025' },
+  ],
 };
 
 // Authoritative curated projects array strictly adhering to user instructions
@@ -569,8 +634,8 @@ export const SKILLS_DATA: SkillCategory[] = [
 
 export const EXTRA_CURRICULAR_DATA = [
   {
-    title: 'YouTube Creator – Learn AI Today (@learnaitoday7)',
-    role: 'Creator & Educator',
+    title: 'Tech Content Creator & Influencer',
+    role: 'YouTube · Instagram · X — Creator & Educator',
     description: 'Create content on AI tools and prompt engineering, helping developers and learners harness modern machine learning technologies.',
     tag: 'Content Creation & AI Education',
     icon: 'Video'

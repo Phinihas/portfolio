@@ -1,209 +1,168 @@
-import React, { useState } from 'react';
-import { 
-  Code2, 
-  BrainCircuit, 
-  Server, 
-  Database, 
-  Cpu, 
-  Sparkles,
-  Search,
-  CheckCircle2,
-  Terminal
-} from 'lucide-react';
+import React, { useMemo, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Search, X } from 'lucide-react';
 import { SKILLS_DATA } from '../data/portfolioData';
-import { useTheme } from '../context/ThemeContext';
+import { SectionHeader } from './fx/SectionHeader';
+import { Marquee } from './fx/Marquee';
+import { useFinePointer } from '../hooks/useMediaQuery';
+
+const ALL = 'All';
 
 export const Skills: React.FC = () => {
-  const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const { theme } = useTheme();
+  const [category, setCategory] = useState(ALL);
+  const [query, setQuery] = useState('');
+  const fieldRef = useRef<HTMLDivElement>(null);
+  const fine = useFinePointer();
 
-  const getCategoryIcon = (iconName: string) => {
-    switch (iconName) {
-      case 'Code2': return Code2;
-      case 'Server': return Server;
-      case 'BrainCircuit': return BrainCircuit;
-      case 'Database': return Database;
-      case 'Cpu': return Cpu;
-      case 'Sparkles': return Sparkles;
-      default: return Terminal;
-    }
-  };
-
-  const getCategoryColor = (index: number) => {
-    const colors = [
-      { text: 'text-cyan-600 dark:text-cyan-400', bg: 'bg-cyan-500/10', border: 'border-cyan-500/20' },
-      { text: 'text-indigo-600 dark:text-indigo-400', bg: 'bg-indigo-500/10', border: 'border-indigo-500/20' },
-      { text: 'text-sky-600 dark:text-sky-400', bg: 'bg-sky-500/10', border: 'border-sky-500/20' },
-      { text: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-500/10', border: 'border-emerald-500/20' },
-      { text: 'text-violet-600 dark:text-violet-400', bg: 'bg-violet-500/10', border: 'border-violet-500/20' },
-      { text: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-500/10', border: 'border-amber-500/20' },
-    ];
-    return colors[index % colors.length];
-  };
-
-  const categories = ['All', ...SKILLS_DATA.map(c => c.title)];
-
-  const filteredCategories = SKILLS_DATA.filter(category => {
-    if (selectedCategory !== 'All' && category.title !== selectedCategory) {
-      return false;
-    }
-    if (searchQuery.trim() === '') return true;
-
-    const query = searchQuery.toLowerCase();
-    const hasCategoryMatch = category.title.toLowerCase().includes(query);
-    const hasSkillMatch = category.skills.some(s => 
-      s.name.toLowerCase().includes(query) || (s.tag && s.tag.toLowerCase().includes(query))
-    );
-    return hasCategoryMatch || hasSkillMatch;
-  });
+  const allSkills = useMemo(
+    () => SKILLS_DATA.flatMap((c) => c.skills.map((s) => ({ ...s, category: c.title }))),
+    []
+  );
+  const q = query.trim().toLowerCase();
+  const visible = allSkills.filter(
+    (s) =>
+      (category === ALL || s.category === category) &&
+      (!q || s.name.toLowerCase().includes(q) || s.tag?.toLowerCase().includes(q) || s.category.toLowerCase().includes(q))
+  );
+  const activeCat = SKILLS_DATA.find((c) => c.title === category);
 
   return (
-    <section id="skills" className={`py-24 relative border-t transition-colors duration-300 ${
-      theme === 'dark' ? 'bg-[#090d16]/70 border-slate-800/80' : 'bg-slate-50/80 border-slate-200'
-    }`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Header */}
-        <div className="max-w-3xl mx-auto text-center mb-14">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-700 dark:text-cyan-400 text-xs font-semibold uppercase tracking-wider mb-3">
-            <Cpu className="w-3.5 h-3.5" />
-            <span>Technical Capabilities</span>
-          </div>
-          <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            Technical Stack & Expertise
-          </h2>
-          <p className="mt-4 text-slate-700 dark:text-slate-300 text-base max-w-2xl mx-auto leading-relaxed">
-            Enterprise technologies, machine learning toolkits, and backend systems applied in high-throughput production environments.
-          </p>
-        </div>
+    <section id="skills" aria-labelledby="skills-title" className="relative overflow-hidden border-t border-line py-28 sm:py-40">
+      <div className="mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-12">
+        <SectionHeader
+          id="skills-title"
+          index="03"
+          label="Toolkit"
+          title="Tools I reach"
+          accent="for daily."
+          intro="Grouped by where I use them. No made-up percentages — just the stack, labelled by role."
+        />
+      </div>
 
-        {/* Filter & Search Bar */}
-        <div className="max-w-4xl mx-auto mb-12 space-y-4">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-            
-            {/* Search Input */}
-            <div className="relative w-full sm:w-80">
-              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search skills (e.g. Python, Qdrant, FastAPI)..."
-                className={`w-full rounded-2xl pl-10 pr-4 py-2.5 text-xs focus:outline-none transition-all font-mono border ${
-                  theme === 'dark'
-                    ? 'bg-slate-900/90 border-slate-800 text-slate-200 placeholder-slate-500 focus:border-cyan-500/60'
-                    : 'bg-white border-slate-300 text-slate-900 placeholder-slate-400 focus:border-cyan-500 shadow-sm'
-                }`}
-              />
-            </div>
+      <div className="mb-20 space-y-3 border-y border-line py-6 font-display text-[clamp(2rem,5vw,4rem)] font-semibold tracking-tight">
+        <Marquee items={SKILLS_DATA.slice(0, 3).flatMap((c) => c.skills.map((s) => s.name))} duration={70} />
+        <Marquee
+          items={SKILLS_DATA.slice(3).flatMap((c) => c.skills.map((s) => s.name))}
+          duration={80}
+          reverse
+          className="text-outline"
+        />
+      </div>
 
-            {/* Quick Stat */}
-            <div className="text-xs text-slate-600 dark:text-slate-400 font-mono hidden sm:flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-cyan-500" />
-              <span>Verified against production engineering experience</span>
-            </div>
-          </div>
-
-          {/* Category Tabs */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer ${
-                  selectedCategory === cat
-                    ? 'bg-gradient-to-r from-cyan-500 to-indigo-600 text-white shadow-md shadow-cyan-500/25 scale-[1.02]'
-                    : theme === 'dark'
-                      ? 'bg-slate-900/80 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-800'
-                      : 'bg-white text-slate-700 hover:text-slate-900 hover:bg-slate-100 border border-slate-200 shadow-xs'
-                }`}
-              >
-                {cat}
+      <div className="mx-auto grid max-w-[1600px] gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:px-12">
+        {/* Controls */}
+        <div className="lg:col-span-4">
+          <label className="relative block">
+            <span className="sr-only">Search skills</span>
+            <Search className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search — e.g. FastAPI, vector, OCR"
+              className="w-full border-b border-line bg-transparent py-3 pl-7 pr-8 text-lg outline-none placeholder:text-muted focus:border-signal-ink"
+            />
+            {query && (
+              <button onClick={() => setQuery('')} aria-label="Clear search" className="absolute right-0 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-fg">
+                <X className="h-4 w-4" />
               </button>
-            ))}
+            )}
+          </label>
+
+          <div role="tablist" aria-label="Skill categories" className="-mx-5 mt-8 flex gap-2 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 lg:flex-col lg:gap-0 lg:overflow-visible">
+            {[ALL, ...SKILLS_DATA.map((c) => c.title)].map((c) => {
+              const count = c === ALL ? allSkills.length : SKILLS_DATA.find((x) => x.title === c)!.skills.length;
+              const active = category === c;
+              return (
+                <button
+                  key={c}
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setCategory(c)}
+                  className={`group relative flex shrink-0 items-center justify-between gap-4 whitespace-nowrap rounded-full border px-4 py-2 text-sm transition-colors lg:rounded-none lg:border-0 lg:border-b lg:border-line lg:px-0 lg:py-4 lg:text-xl lg:font-display ${
+                    active ? 'border-signal bg-signal text-on-signal lg:bg-transparent lg:text-fg' : 'border-line text-muted hover:text-fg'
+                  }`}
+                >
+                  <span className="flex items-center gap-3">
+                    {active && <motion.span layoutId="skill-dot" className="hidden h-2.5 w-2.5 rounded-full bg-signal lg:block" />}
+                    {c}
+                  </span>
+                  <span className={`font-mono text-xs ${active ? '' : 'text-muted'}`}>{String(count).padStart(2, '0')}</span>
+                </button>
+              );
+            })}
           </div>
+          <AnimatePresence mode="wait">
+            <motion.p
+              key={category}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="mt-6 text-sm text-muted"
+            >
+              {activeCat ? activeCat.description : 'Every tool across AI/ML, backend, data and delivery.'}
+            </motion.p>
+          </AnimatePresence>
         </div>
 
-        {/* Visual Skills Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredCategories.map((cat, catIdx) => {
-            const Icon = getCategoryIcon(cat.iconName);
-            const style = getCategoryColor(catIdx);
-            
-            const displayedSkills = searchQuery.trim() === ''
-              ? cat.skills
-              : cat.skills.filter(s => 
-                  s.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                  (s.tag && s.tag.toLowerCase().includes(searchQuery.toLowerCase()))
-                );
-
-            if (displayedSkills.length === 0) return null;
-
-            return (
-              <div
-                key={cat.title}
-                className="glass-panel p-6 sm:p-7 rounded-3xl transition-all duration-300 flex flex-col justify-between group hover:scale-[1.015] hover:shadow-xl relative overflow-hidden"
-              >
-                {/* Subtle Card Header */}
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-3">
-                      <div className={`w-11 h-11 rounded-2xl ${style.bg} ${style.border} border flex items-center justify-center ${style.text} shadow-sm group-hover:scale-105 transition-transform`}>
-                        <Icon className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white group-hover:text-cyan-600 dark:group-hover:text-cyan-300 transition-colors">
-                          {cat.title}
-                        </h3>
-                        <p className="text-[11px] text-slate-600 dark:text-slate-400 line-clamp-1">
-                          {cat.description}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Skills Pills with Enhanced Contrast */}
-                  <div className="flex flex-wrap gap-2 mt-5">
-                    {displayedSkills.map((skill) => (
-                      <div
-                        key={skill.name}
-                        className={`group/item flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all duration-200 cursor-default ${
-                          theme === 'dark'
-                            ? 'bg-slate-900/90 border-slate-800/90 text-slate-200 hover:border-cyan-500/50 hover:bg-slate-800'
-                            : 'bg-white border-slate-200 text-slate-900 hover:border-cyan-500 hover:bg-slate-50 shadow-xs'
-                        }`}
-                      >
-                        <span className="group-hover/item:text-cyan-600 dark:group-hover/item:text-cyan-300 transition-colors">
-                          {skill.name}
+        {/* Interactive field */}
+        <div className="lg:col-span-8">
+          <div
+            ref={fieldRef}
+            className="relative min-h-[460px] overflow-hidden rounded-[28px] border border-line bg-bg-2 p-5 sm:p-8"
+            aria-live="polite"
+          >
+            <div className="pointer-events-none absolute inset-0 opacity-60 [background-image:radial-gradient(var(--line)_1px,transparent_1px)] [background-size:22px_22px]" aria-hidden />
+            {fine && (
+              <p className="pointer-events-none absolute bottom-4 right-5 font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
+                ↔ drag them around
+              </p>
+            )}
+            <ul className="relative flex flex-wrap content-start gap-3">
+              <AnimatePresence mode="popLayout">
+                {visible.map((s, i) => {
+                  const primary = s.tag?.includes('Primary');
+                  return (
+                    <motion.li
+                      key={`${s.category}-${s.name}`}
+                      layout
+                      initial={{ opacity: 0, scale: 0.6 }}
+                      animate={{ opacity: 1, scale: 1, transition: { delay: Math.min(i * 0.015, 0.4), type: 'spring', stiffness: 260, damping: 20 } }}
+                      exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.2 } }}
+                      drag={fine}
+                      dragConstraints={fieldRef}
+                      dragElastic={0.3}
+                      dragSnapToOrigin
+                      whileDrag={{ scale: 1.1, zIndex: 10, rotate: -3 }}
+                      whileHover={{ y: -3 }}
+                      data-cursor={fine ? 'Drag' : undefined}
+                      className={`group touch-pan-y select-none rounded-2xl border px-4 py-3 ${
+                        primary ? 'border-signal bg-signal text-on-signal' : 'border-line bg-bg hover:border-fg/40'
+                      }`}
+                    >
+                      <span className="block font-display text-base font-medium leading-tight sm:text-lg">{s.name}</span>
+                      {s.tag && (
+                        <span className={`mt-0.5 block font-mono text-[10px] uppercase tracking-wider ${primary ? '' : 'text-muted'}`}>
+                          {s.tag}
                         </span>
-                        {skill.tag && (
-                          <span className={`text-[9px] px-1.5 py-0.5 rounded-md font-mono font-medium ${
-                            theme === 'dark'
-                              ? 'bg-slate-800 text-slate-400 group-hover/item:bg-cyan-500/10 group-hover/item:text-cyan-400'
-                              : 'bg-slate-100 text-slate-600 group-hover/item:bg-cyan-100 group-hover/item:text-cyan-800'
-                          }`}>
-                            {skill.tag}
-                          </span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Card Bottom Meta */}
-                <div className="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800/70 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400 font-mono">
-                  <span>{displayedSkills.length} Technologies</span>
-                  <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-semibold">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                    Production Tier
-                  </span>
+                      )}
+                    </motion.li>
+                  );
+                })}
+              </AnimatePresence>
+            </ul>
+            {visible.length === 0 && (
+              <div className="relative grid min-h-[360px] place-items-center text-center">
+                <div>
+                  <p className="font-serif italic text-3xl">Nothing matches “{query}”.</p>
+                  <button onClick={() => { setQuery(''); setCategory(ALL); }} className="mt-4 underline decoration-signal decoration-2 underline-offset-4">
+                    Reset filters
+                  </button>
                 </div>
               </div>
-            );
-          })}
+            )}
+          </div>
         </div>
-
       </div>
     </section>
   );

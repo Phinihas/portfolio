@@ -2,99 +2,77 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
-
-import React, { useState, useEffect } from 'react';
-import { ThemeProvider, useTheme } from './context/ThemeContext';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { MotionConfig } from 'motion/react';
+import { ThemeProvider } from './context/ThemeContext';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { About } from './components/About';
 import { Experience } from './components/Experience';
 import { Skills } from './components/Skills';
 import { Projects } from './components/Projects';
+import { Creator } from './components/Creator';
 import { Education } from './components/Education';
 import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
-import { ProjectDetailModal } from './components/ProjectDetailModal';
-import { ResumeModal } from './components/ResumeModal';
+import { ScrollProgress } from './components/ScrollProgress';
+import { Cursor } from './components/fx/Cursor';
+import { Loader } from './components/fx/Loader';
 import { Project } from './data/portfolioData';
-import { downloadResumeFile } from './utils/resumeDownload';
+import { initSmoothScroll } from './lib/smoothScroll';
+
+// The case-study modal is only fetched when first opened.
+const ProjectDetailModal = lazy(() => import('./components/ProjectDetailModal'));
+
+export const SECTIONS = ['home', 'about', 'experience', 'skills', 'projects', 'creator', 'education', 'contact'] as const;
 
 function PortfolioApp() {
+  const [ready, setReady] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [isResumeModalOpen, setIsResumeModalOpen] = useState(false);
-  const { theme } = useTheme();
 
-  // Monitor active scroll section for dynamic navbar highlights
+  useEffect(() => initSmoothScroll(), []);
+
+  // Highlight the nav item for whichever section crosses the middle of the viewport.
   useEffect(() => {
-    const handleScroll = () => {
-      // Bottom of page check
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80) {
-        setActiveSection('contact');
-        return;
-      }
-
-      const sections = ['home', 'about', 'experience', 'skills', 'projects', 'education', 'contact'];
-      const scrollPosition = window.scrollY + 140;
-
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const el = document.getElementById(sections[i]);
-        if (el && el.offsetTop <= scrollPosition) {
-          setActiveSection(sections[i]);
-          break;
-        }
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActiveSection(e.target.id)),
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    SECTIONS.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) io.observe(el);
+    });
+    return () => io.disconnect();
   }, []);
 
-  const handleDownloadResume = () => {
-    downloadResumeFile();
-  };
+  const onLoaderDone = useCallback(() => setReady(true), []);
 
   return (
-    <div className={`min-h-screen selection:bg-cyan-500/20 selection:text-cyan-400 relative transition-colors duration-300 ${
-      theme === 'dark' ? 'bg-[#080c15] text-slate-100' : 'bg-slate-50 text-slate-900'
-    }`}>
-      
-      {/* Top Fixed Clean Navigation */}
-      <Navbar 
-        activeSection={activeSection} 
-        onOpenResumeModal={() => setIsResumeModalOpen(true)}
-        onDownloadResume={handleDownloadResume}
-      />
+    <div className="relative min-h-screen bg-bg text-fg">
+      <Loader onDone={onLoaderDone} />
+      <Cursor />
+      <div className="grain" aria-hidden />
+      <ScrollProgress />
 
-      {/* Main Content Sections */}
-      <main>
-        <Hero 
-          onOpenResumeModal={() => setIsResumeModalOpen(true)}
-          onDownloadResume={handleDownloadResume}
-        />
+      <Navbar activeSection={activeSection} />
+
+      <main id="main">
+        <Hero ready={ready} />
         <About />
         <Experience />
         <Skills />
-        <Projects onSelectProject={(project) => setSelectedProject(project)} />
+        <Projects onSelectProject={setSelectedProject} />
+        <Creator />
         <Education />
         <Contact />
       </main>
 
-      {/* Footer */}
       <Footer />
 
-      {/* Deep-Dive Project Architecture Modal */}
-      <ProjectDetailModal 
-        project={selectedProject} 
-        onClose={() => setSelectedProject(null)} 
-      />
-
-      {/* Comprehensive Resume Modal */}
-      <ResumeModal 
-        isOpen={isResumeModalOpen} 
-        onClose={() => setIsResumeModalOpen(false)} 
-      />
-
+      <Suspense fallback={null}>
+        {selectedProject && <ProjectDetailModal project={selectedProject} onClose={() => setSelectedProject(null)} />}
+      </Suspense>
     </div>
   );
 }
@@ -102,7 +80,10 @@ function PortfolioApp() {
 export default function App() {
   return (
     <ThemeProvider>
-      <PortfolioApp />
+      {/* Honour the OS "reduce motion" setting for every transform/layout animation */}
+      <MotionConfig reducedMotion="user">
+        <PortfolioApp />
+      </MotionConfig>
     </ThemeProvider>
   );
 }

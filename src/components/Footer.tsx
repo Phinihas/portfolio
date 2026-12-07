@@ -1,126 +1,112 @@
-import React from 'react';
-import { ArrowUp, Github, Linkedin, Mail, Phone, Youtube, Instagram } from 'lucide-react';
-import { CONTACT_INFO } from '../data/portfolioData';
-import { useTheme } from '../context/ThemeContext';
+import React, { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'motion/react';
+import { ArrowUp } from 'lucide-react';
+import { CONTACT_INFO, SOCIAL_LINKS } from '../data/portfolioData';
+import { scrollToId, scrollToTop } from '../lib/smoothScroll';
+import { Magnetic } from './fx/Magnetic';
+
+const NAV = [
+  ['about', 'About'],
+  ['experience', 'Experience'],
+  ['skills', 'Toolkit'],
+  ['projects', 'Work'],
+  ['creator', 'Creator'],
+  ['contact', 'Contact'],
+] as const;
 
 export const Footer: React.FC = () => {
-  const { theme } = useTheme();
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end end'] });
+  const y = useTransform(scrollYProgress, [0, 1], ['40%', '0%']);
+  const name = 'Phinihas Gandi';
 
   return (
-    <footer className={`border-t py-8 text-xs font-mono transition-colors duration-300 ${
-      theme === 'dark' 
-        ? 'bg-[#060911] border-slate-800/80 text-slate-400' 
-        : 'bg-slate-100 border-slate-200 text-slate-700'
-    }`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Contact Details, Social Channels & Back to Top */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-6">
-          
-          {/* Direct Contact Details */}
-          <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 sm:gap-6 font-sans">
-            <a 
-              href={`mailto:${CONTACT_INFO.email}`} 
-              className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors flex items-center gap-1.5"
-            >
-              <Mail className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-              <span>{CONTACT_INFO.email}</span>
-            </a>
-
-            <a 
-              href={`tel:${CONTACT_INFO.phone}`} 
-              className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors flex items-center gap-1.5"
-            >
-              <Phone className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>{CONTACT_INFO.phone}</span>
-            </a>
-
-            <span className="text-slate-500">
-              {CONTACT_INFO.location}
-            </span>
-          </div>
-
-          {/* Social Channels & Back to Top */}
-          <div className="flex items-center gap-4 sm:gap-5 flex-wrap justify-center">
-            <div className="flex items-center gap-4">
-              <a 
-                href={CONTACT_INFO.linkedin} 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors flex items-center gap-1 text-slate-700 dark:text-slate-300"
+    <footer ref={ref} className="relative overflow-hidden bg-[#0b0b0c] text-[#f3efe7]">
+      <div className="mx-auto max-w-[1600px] px-5 pt-24 sm:px-8 lg:px-12">
+        <div className="grid gap-12 border-b border-white/10 pb-16 md:grid-cols-12">
+          <div className="md:col-span-5">
+            <p className="font-serif italic text-4xl leading-tight sm:text-5xl">
+              Got a role, a collab or just a hello? <span className="text-[#d4ff3a]">Message me.</span>
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-4">
+              <a
+                href="#contact"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToId('contact-form', -96);
+                  window.setTimeout(() => document.getElementById('name')?.focus({ preventScroll: true }), 1400);
+                }}
+                className="inline-flex items-center gap-2 rounded-full bg-[#d4ff3a] px-5 py-2.5 font-medium text-[#0b0b0c] hover:bg-[#f3efe7] transition-colors"
               >
-                <Linkedin className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-                <span>LinkedIn</span>
+                Send a message
               </a>
-
-              <span>•</span>
-
-              <a 
-                href={CONTACT_INFO.github} 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors flex items-center gap-1 text-slate-700 dark:text-slate-300"
-              >
-                <Github className="w-3.5 h-3.5 text-slate-700 dark:text-slate-300" />
-                <span>GitHub</span>
-              </a>
-
-              <span>•</span>
-
-              <a 
-                href={CONTACT_INFO.youtube} 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="hover:text-red-600 transition-colors flex items-center gap-1 text-slate-700 dark:text-slate-300"
-              >
-                <Youtube className="w-3.5 h-3.5 text-red-600" />
-                <span>YouTube</span>
-              </a>
-
-              <span>•</span>
-
-              <a 
-                href={CONTACT_INFO.instagram} 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className="hover:text-pink-600 transition-colors flex items-center gap-1 text-slate-700 dark:text-slate-300"
-              >
-                <Instagram className="w-3.5 h-3.5 text-pink-600" />
-                <span>Instagram</span>
+              <a href={`mailto:${CONTACT_INFO.email}`} className="border-b border-[#d4ff3a] pb-1 font-mono text-sm">
+                {CONTACT_INFO.email}
               </a>
             </div>
+          </div>
+          <nav aria-label="Footer" className="md:col-span-3 md:col-start-7">
+            <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.16em] text-white/45">Sitemap</p>
+            <ul className="space-y-2">
+              {NAV.map(([id, label]) => (
+                <li key={id}>
+                  <a
+                    href={`#${id}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      scrollToId(id);
+                    }}
+                    className="text-white/75 hover:text-[#d4ff3a] transition-colors"
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <div className="md:col-span-3">
+            <p className="mb-4 font-mono text-[11px] uppercase tracking-[0.16em] text-white/45">Socials</p>
+            <ul className="space-y-2">
+              {SOCIAL_LINKS.filter((s) => s.url).map((s) => (
+                <li key={s.id}>
+                  <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-white/75 hover:text-[#d4ff3a] transition-colors">
+                    {s.name} <span className="text-white/35">↗</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
 
+        <div className="flex flex-wrap items-center justify-between gap-4 py-6 font-mono text-[11px] uppercase tracking-[0.14em] text-white/45">
+          <p>© {new Date().getFullYear()} Phinihas Gandi</p>
+          <p>Hyderabad, India</p>
+          <Magnetic>
             <button
               onClick={scrollToTop}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border transition-all cursor-pointer font-semibold ${
-                theme === 'dark'
-                  ? 'bg-slate-900 hover:bg-slate-800 text-slate-200 border-slate-800 hover:border-cyan-500/30'
-                  : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-200 hover:border-cyan-500/40 shadow-xs'
-              }`}
-              title="Back to top"
-              aria-label="Back to top"
+              className="inline-flex items-center gap-2 rounded-full border border-white/20 px-4 py-2 text-white hover:bg-[#d4ff3a] hover:text-[#0b0b0c] hover:border-[#d4ff3a] transition-colors"
             >
-              <span>Top</span>
-              <ArrowUp className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
+              Back to top <ArrowUp className="h-3.5 w-3.5" />
             </button>
-          </div>
-
+          </Magnetic>
         </div>
-
-        {/* Copyright */}
-        <div className={`pt-4 border-t text-center text-slate-500 text-[11px] ${
-          theme === 'dark' ? 'border-slate-800/60' : 'border-slate-200'
-        }`}>
-          <p>
-            © {new Date().getFullYear()} Phinihas Gandi. All rights reserved.
-          </p>
-        </div>
-
       </div>
+
+      {/* Giant signature: letters rise in with the scroll and hop on hover */}
+      <motion.p
+        style={{ y }}
+        aria-hidden
+        className="flex select-none justify-center whitespace-nowrap px-2 font-display font-semibold uppercase leading-[0.78] tracking-[-0.06em] text-[clamp(3rem,13.2vw,15rem)]"
+      >
+        {Array.from(name).map((ch, i) => (
+          <span
+            key={i}
+            className="inline-block transition-[transform,color] duration-300 ease-out hover:-translate-y-[0.12em] hover:text-[#d4ff3a]"
+          >
+            {ch === ' ' ? ' ' : ch}
+          </span>
+        ))}
+      </motion.p>
     </footer>
   );
 };

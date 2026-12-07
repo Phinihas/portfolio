@@ -1,129 +1,98 @@
-import React from 'react';
-import { 
-  Briefcase, 
-  Calendar, 
-  MapPin, 
-  Terminal, 
-  CheckCircle2, 
-  Sparkles,
-  Layers,
-  ArrowUpRight
-} from 'lucide-react';
+import React, { useRef } from 'react';
+import { motion, useScroll, useSpring } from 'motion/react';
 import { EXPERIENCE_DATA } from '../data/portfolioData';
-import { useTheme } from '../context/ThemeContext';
+import { SectionHeader } from './fx/SectionHeader';
+import { Reveal } from './fx/Reveal';
+
+/** "PII Extraction Platform: Built ..." → { title, body } */
+function splitHighlight(h: string) {
+  const idx = h.indexOf(': ');
+  return idx > 0 && idx < 60 ? { title: h.slice(0, idx), body: h.slice(idx + 2) } : { title: '', body: h };
+}
 
 export const Experience: React.FC = () => {
-  const { theme } = useTheme();
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 70%', 'end 70%'] });
+  const fill = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
 
   return (
-    <section id="experience" className={`py-20 relative transition-colors duration-300 ${
-      theme === 'dark' ? 'bg-[#080c15]' : 'bg-white'
-    }`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* Section Header */}
-        <div className="max-w-3xl mx-auto text-center mb-16">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-700 dark:text-cyan-400 text-xs font-semibold uppercase tracking-wider mb-3">
-            <Briefcase className="w-3.5 h-3.5" />
-            <span>Career Progression</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            Work Experience
-          </h2>
-          <p className="mt-3 text-slate-700 dark:text-slate-300 text-base">
-            Professional engineering timeline at Posidex Technologies, delivering production AI/ML systems and backend architectures.
-          </p>
-        </div>
+    <section id="experience" aria-labelledby="experience-title" className="relative border-t border-line bg-bg-2 py-28 sm:py-40">
+      <div className="mx-auto max-w-[1600px] px-5 sm:px-8 lg:px-12">
+        <SectionHeader
+          id="experience-title"
+          index="02"
+          label="Experience"
+          title="Where the work"
+          accent="happens."
+          intro="Enterprise AI in production — privacy, vision and backend systems used by real teams."
+        />
 
-        {/* Timeline Layout */}
-        <div className="max-w-4xl mx-auto relative">
-          
-          {/* Central Line for desktop */}
-          <div className="hidden md:block absolute left-[31px] top-6 bottom-6 w-0.5 bg-gradient-to-b from-cyan-500 via-indigo-500 to-slate-300 dark:to-slate-800" />
+        <div className="grid gap-12 lg:grid-cols-12">
+          {/* Sticky company card */}
+          <aside className="lg:col-span-4 lg:sticky lg:top-28 lg:self-start">
+            <Reveal>
+              <p className="eyebrow">Company</p>
+              <p className="mt-3 font-display text-4xl font-semibold tracking-tight sm:text-5xl">Posidex Technologies</p>
+              <p className="mt-3 text-muted">Hyderabad, Telangana, India</p>
+              <div className="mt-8 inline-flex items-center gap-3 rounded-full border border-line px-4 py-2 font-mono text-xs">
+                <span className="h-2 w-2 rounded-full bg-signal" />
+                Jun 2025 — Present
+              </div>
+            </Reveal>
+          </aside>
 
-          <div className="space-y-10">
-            {EXPERIENCE_DATA.map((exp) => (
-              <div 
-                key={exp.id} 
-                className="relative flex flex-col md:flex-row gap-6 md:gap-8 items-start group"
-              >
-                {/* Timeline Node */}
-                <div className="flex md:flex-col items-center">
-                  <div className={`z-10 w-16 h-16 rounded-2xl border-2 flex items-center justify-center transition-all duration-300 shadow-lg ${
-                    theme === 'dark' 
-                      ? 'bg-slate-900 border-cyan-500/60 text-cyan-400 shadow-cyan-500/10 group-hover:scale-110 group-hover:border-cyan-400' 
-                      : 'bg-white border-cyan-500 text-cyan-600 shadow-cyan-500/15 group-hover:scale-110 group-hover:border-cyan-600'
-                  }`}>
-                    <Terminal className="w-7 h-7" />
-                  </div>
-                </div>
+          {/* Timeline */}
+          <div ref={ref} className="relative lg:col-span-8 pl-8 sm:pl-12">
+            <div className="absolute left-0 top-2 bottom-2 w-px bg-line" aria-hidden />
+            <motion.div style={{ scaleY: fill }} className="absolute left-0 top-2 bottom-2 w-px origin-top bg-signal" aria-hidden />
 
-                {/* Content Card */}
-                <div className="flex-1 glass-panel p-6 sm:p-8 rounded-3xl transition-all duration-300 shadow-xl w-full">
-                  
-                  {/* Card Header */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-slate-200 dark:border-slate-800/80">
-                    <div>
-                      <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 text-xs font-semibold mb-2 font-mono">
-                        {exp.domain}
-                      </div>
-                      <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white group-hover:text-cyan-600 dark:group-hover:text-cyan-300 transition-colors">
-                        {exp.role}
-                      </h3>
-                      <div className="text-base font-semibold text-slate-800 dark:text-slate-300 mt-0.5">
-                        {exp.company}
-                      </div>
-                    </div>
+            <ol className="space-y-24">
+              {EXPERIENCE_DATA.map((job, ji) => (
+                <li key={job.id} className="relative">
+                  <span className="absolute -left-8 sm:-left-12 top-2 -translate-x-1/2 grid h-4 w-4 place-items-center rounded-full border border-signal bg-bg-2" aria-hidden>
+                    <span className="h-1.5 w-1.5 rounded-full bg-signal" />
+                  </span>
+                  <Reveal>
+                    <p className="font-mono text-xs uppercase tracking-[0.14em] text-signal-ink">
+                      {job.period} · {job.type}
+                    </p>
+                    <h3 className="mt-3 font-display text-[clamp(1.8rem,3.4vw,3rem)] font-semibold leading-[1.02] tracking-tight">
+                      {job.role}
+                    </h3>
+                    <p className="mt-2 font-serif italic text-xl text-muted">{job.domain}</p>
+                  </Reveal>
 
-                    <div className="flex flex-col sm:items-end text-xs sm:text-sm font-mono gap-1 text-slate-600 dark:text-slate-400">
-                      <div className="flex items-center gap-1.5 font-semibold text-slate-900 dark:text-slate-200">
-                        <Calendar className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
-                        <span>{exp.period}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5 opacity-90">
-                        <MapPin className="w-3.5 h-3.5" />
-                        <span>{exp.location}</span>
-                      </div>
-                    </div>
-                  </div>
+                  <ul className="mt-10 divide-y divide-line border-y border-line">
+                    {job.highlights.map((h, hi) => {
+                      const { title, body } = splitHighlight(h);
+                      return (
+                        <Reveal as="li" key={hi} delay={hi * 0.05} className="group grid gap-3 py-6 sm:grid-cols-12 sm:gap-6">
+                          <span className="font-mono text-xs text-muted sm:col-span-1">
+                            {String(ji + 1).padStart(2, '0')}.{hi + 1}
+                          </span>
+                          <div className="sm:col-span-11">
+                            {title && (
+                              <p className="font-display text-xl font-medium tracking-tight transition-colors group-hover:text-signal-ink">{title}</p>
+                            )}
+                            <p className="mt-1.5 text-muted leading-relaxed">{body}</p>
+                          </div>
+                        </Reveal>
+                      );
+                    })}
+                  </ul>
 
-                  {/* Highlights / Responsibilities strictly matching resume */}
-                  <div className="mt-5 space-y-3">
-                    <h4 className="text-xs uppercase tracking-wider font-semibold font-mono text-slate-600 dark:text-slate-400">
-                      Key Technical Contributions:
-                    </h4>
-                    <ul className="space-y-2.5">
-                      {exp.highlights.map((highlight, hIdx) => (
-                        <li key={hIdx} className="flex items-start gap-3 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                          <CheckCircle2 className="w-4 h-4 text-cyan-500 flex-shrink-0 mt-1" />
-                          <span>{highlight}</span>
-                        </li>
+                  <Reveal delay={0.1}>
+                    <ul className="mt-6 flex flex-wrap gap-x-4 gap-y-2 font-mono text-xs text-muted" aria-label="Technologies used">
+                      {job.technologies.map((t) => (
+                        <li key={t} className="before:mr-4 before:text-line before:content-['/'] first:before:hidden">{t}</li>
                       ))}
                     </ul>
-                  </div>
-
-                  {/* Technologies Used */}
-                  <div className="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800/80">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-xs font-mono mr-2 text-slate-600 dark:text-slate-400 font-semibold">Stack:</span>
-                      {exp.technologies.map((tech) => (
-                        <span 
-                          key={tech}
-                          className="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-900/90 text-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition-colors"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                </div>
-              </div>
-            ))}
+                  </Reveal>
+                </li>
+              ))}
+            </ol>
           </div>
-
         </div>
-
       </div>
     </section>
   );

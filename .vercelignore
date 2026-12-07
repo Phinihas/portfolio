@@ -1,0 +1,8 @@
+# Not needed to build or serve the site
+bun.lock
+tests/
+test-results/
+playwright-report/
+scripts/
+.env*
+!.env.example
