@@ -121,8 +121,10 @@ test('projects: featured case study, index filters and index modal', async ({ pa
   await expect(page.getByRole('button', { name: /open case study$/ })).toHaveCount(2);
   await tabs.getByRole('tab', { name: /Full-Stack/ }).click();
   await expect(page.getByRole('button', { name: /open case study$/ })).toHaveCount(7);
+  await tabs.getByRole('tab', { name: /Mobile App/ }).click();
+  await expect(page.getByRole('button', { name: /open case study$/ })).toHaveCount(1);
   await tabs.getByRole('tab', { name: /^All/ }).click();
-  await expect(page.getByRole('button', { name: /open case study$/ })).toHaveCount(11);
+  await expect(page.getByRole('button', { name: /open case study$/ })).toHaveCount(12);
 
   await page.getByRole('button', { name: /^Nxt Trendz.*open case study$/ }).click();
   dialog = page.getByRole('dialog');
@@ -143,7 +145,7 @@ test('skills: category tabs, search and empty state', async ({ page }) => {
   await page.getByRole('searchbox', { name: 'Search skills' }).fill('cobol');
   await expect(page.getByText('Nothing matches')).toBeVisible();
   await page.getByRole('button', { name: 'Reset filters' }).click();
-  await expect(field.locator('li')).toHaveCount(50);
+  await expect(field.locator('li')).toHaveCount(53);
 });
 
 test.describe('contact form', () => {

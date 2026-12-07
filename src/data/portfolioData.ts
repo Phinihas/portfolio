@@ -1,7 +1,7 @@
 export interface Project {
   id: string;
   title: string;
-  category: 'AI / Computer Vision' | 'AI / Machine Learning' | 'Full-Stack & Web';
+  category: 'AI / Computer Vision' | 'AI / Machine Learning' | 'Full-Stack & Web' | 'Mobile App';
   tagline: string;
   summary: string;
   problem: string;
@@ -12,6 +12,8 @@ export interface Project {
   pipelineSteps?: string[];
   githubUrl?: string;
   liveUrl?: string;
+  /** Button text for liveUrl, e.g. "Get it on Google Play". Defaults to "Live demo". */
+  liveLabel?: string;
   featured: boolean;
   featuredRank?: number;
   origin: 'resume-new' | 'foundation';
@@ -123,7 +125,7 @@ export const ABOUT_DATA = {
   stats: [
     { value: 98.15, decimals: 2, suffix: '%', label: 'Face-match accuracy', note: '6,000 LFW pairs' },
     { value: 99.86, decimals: 2, suffix: '%', label: 'ROC-AUC', note: 'Vector search benchmark' },
-    { value: 11, decimals: 0, suffix: '', label: 'Projects shipped', note: 'AI & full-stack' },
+    { value: 12, decimals: 0, suffix: '', label: 'Projects shipped', note: 'AI, web & mobile' },
     { value: 1, decimals: 0, suffix: '+', label: 'Years at Posidex', note: 'Since Jun 2025' },
   ],
 };
@@ -169,6 +171,43 @@ export const PROJECTS_DATA: Project[] = [
     accentColor: '#38bdf8'
   },
 
+  // Smart Expense (Play Store)
+  {
+    id: 'smart-expense',
+    title: 'Smart Expense',
+    category: 'Mobile App',
+    tagline: 'Group Expense Splitting & Settlement App — Live on Google Play',
+    summary: 'Group expense management app for splitting bills, tracking expenses, simplifying debts, and settling payments.',
+    problem: 'Sharing rent, trips and bills with friends usually means spreadsheets, reminder messages and manual maths to work out who paid, who owes and who still needs to settle up.',
+    solution: 'Built a Flutter app backed by Firebase where members create groups, add expenses, see balances update in real time and settle up through a simplified set of payments.',
+    keyFeatures: [
+      'Create or join groups for rent, trips, events and household expenses',
+      'Automatic expense splitting across selected members',
+      'Debt simplification that reduces the number of transfers needed to settle up',
+      'Real-time sync, receipt attachments and push notifications (Firebase Cloud Messaging)',
+      'Secure Firebase Authentication with authorized group access, plus dark and light themes'
+    ],
+    technologies: ['Flutter', 'Dart', 'Firebase', 'Firebase Authentication', 'Cloud Storage', 'Cloud Messaging'],
+    metrics: [
+      { label: 'Platform', value: 'Google Play' },
+      { label: 'Sync', value: 'Real-time' }
+    ],
+    pipelineSteps: [
+      'Create / Join Group',
+      'Add Expense & Split',
+      'Real-Time Firebase Sync',
+      'Debt Simplification',
+      'Settle Up & Notify'
+    ],
+    githubUrl: 'https://github.com/Phinihas/Smart_Expense',
+    liveUrl: 'https://play.google.com/store/apps/details?id=com.nver.smartexpense',
+    liveLabel: 'Get it on Google Play',
+    featured: true,
+    featuredRank: 2,
+    origin: 'resume-new',
+    accentColor: '#34d399'
+  },
+
   // 2. TripPilot
   {
     id: 'trippilot',
@@ -199,7 +238,7 @@ export const PROJECTS_DATA: Project[] = [
     githubUrl: 'https://github.com/Phinihas/TripPilot',
     liveUrl: 'https://trip-pilot-roan.vercel.app/',
     featured: true,
-    featuredRank: 2,
+    featuredRank: 3,
     origin: 'resume-new',
     accentColor: '#a78bfa'
   },
@@ -234,7 +273,7 @@ export const PROJECTS_DATA: Project[] = [
     githubUrl: 'https://github.com/Phinihas/careplus',
     liveUrl: 'https://careplus-ten-xi.vercel.app/',
     featured: true,
-    featuredRank: 3,
+    featuredRank: 4,
     origin: 'resume-new',
     accentColor: '#2dd4bf'
   },
@@ -269,7 +308,7 @@ export const PROJECTS_DATA: Project[] = [
     githubUrl: 'https://github.com/Phinihas/CreatorHub',
     liveUrl: 'https://creator-hub-gamma.vercel.app/',
     featured: true,
-    featuredRank: 4,
+    featuredRank: 5,
     origin: 'resume-new',
     accentColor: '#facc15'
   },
@@ -621,13 +660,16 @@ export const SKILLS_DATA: SkillCategory[] = [
     iconName: 'Sparkles',
     skills: [
       { name: 'React.js', tag: 'Frontend' },
+      { name: 'Flutter & Dart', tag: 'Mobile' },
+      { name: 'HTML & CSS', tag: 'Web' },
       { name: 'Tailwind CSS', tag: 'Styling' },
       { name: 'Next.js & Angular', tag: 'Web Frameworks' },
       { name: 'Object-Oriented Programming (OOP)', tag: 'Architecture' },
       { name: 'Data Structures & Algorithms', tag: 'Foundational' },
       { name: 'DBMS & Query Optimization', tag: 'Database' },
       { name: 'API Development & Integration', tag: 'Backend' },
-      { name: 'Problem Solving & Adaptability', tag: 'Analytical' }
+      { name: 'Problem Solving & Adaptability', tag: 'Analytical' },
+      { name: 'Communication & Team Collaboration', tag: 'Soft Skills' }
     ]
   }
 ];

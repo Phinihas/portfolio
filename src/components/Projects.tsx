@@ -9,7 +9,7 @@ import { PipelineVisual } from './PipelineVisual';
 import { useFinePointer, useMediaQuery } from '../hooks/useMediaQuery';
 
 const FEATURED = PROJECTS_DATA.filter((p) => p.featured).sort((a, b) => (a.featuredRank ?? 99) - (b.featuredRank ?? 99));
-const FILTERS = ['All', 'AI / Computer Vision', 'AI / Machine Learning', 'Full-Stack & Web'] as const;
+const FILTERS = ['All', 'AI / Computer Vision', 'AI / Machine Learning', 'Full-Stack & Web', 'Mobile App'] as const;
 
 function FeaturedCard({
   project,
@@ -86,7 +86,7 @@ function FeaturedCard({
               </Magnetic>
               {project.liveUrl && (
                 <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center gap-2 rounded-full border border-line px-5 hover:border-fg transition-colors">
-                  <ExternalLink className="h-4 w-4" /> Live demo
+                  <ExternalLink className="h-4 w-4" /> {project.liveLabel ?? 'Live demo'}
                 </a>
               )}
               {project.githubUrl && (
@@ -155,7 +155,7 @@ export const Projects: React.FC<{ onSelectProject: (p: Project) => void }> = ({ 
           label="Selected work"
           title="Things I've"
           accent="built."
-          intro="Four flagship systems — each shown with the real pipeline behind it — followed by the full index."
+          intro="Five flagship builds — AI systems, web platforms and a Play Store app — each shown with the real pipeline behind it, followed by the full index."
         />
 
         <div ref={stackRef} className={isDesktop ? '' : 'space-y-8'}>

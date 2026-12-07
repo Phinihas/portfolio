@@ -106,7 +106,7 @@ export default function ProjectDetailModal({ project, onClose }: Props) {
           <footer className="flex flex-wrap gap-3 border-t border-line p-5 sm:px-10">
             {project.liveUrl && (
               <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center gap-2 rounded-full bg-signal px-6 font-medium text-on-signal">
-                <ExternalLink className="h-4 w-4" /> Live demo
+                <ExternalLink className="h-4 w-4" /> {project.liveLabel ?? 'Live demo'}
               </a>
             )}
             {project.githubUrl && (
